@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>JETJET MIỀN TÂY – BOY PHỐ</title>
+<style>
+:root{--cyan:#38e8ff;--pink:#ff4bbd;--yellow:#ffd34d;--glass:rgba(9,16,31,.78)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#7ec8e3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.panel{background:var(--glass);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);border-radius:14px;padding:10px 13px;box-shadow:0 8px 25px #00152b55}
+.brand{font-weight:1000;letter-spacing:.7px;font-size:14px;color:var(--cyan);text-shadow:0 0 12px #38e8ff66}
+.tagline{font-size:10px;opacity:.8;margin-top:2px}
+.stats{margin-left:auto;display:flex;gap:7px}
+.stat{min-width:70px;text-align:center;font-size:10px;color:#b8cde3}
+.stat b{display:block;font-size:16px;color:white;font-variant-numeric:tabular-nums}
+#message{position:fixed;top:92px;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:30px;background:#071525cc;border:1px solid #38e8ff77;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+#message.show{opacity:1}
+#bottom{position:fixed;left:12px;right:12px;bottom:14px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+.controls{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}
+.btn{border:1px solid #ffffff44;background:#0a1729c9;color:white;border-radius:50%;width:60px;height:60px;font-weight:900;font-size:13px;box-shadow:0 5px 0 #02071188;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.btn small{font-size:9px;font-weight:600;opacity:.8}
+.btn.active{background:#16b9d2d9;transform:translateY(3px);box-shadow:0 2px 0 #02071188}
+.btn.nitro{border-color:#ff4bbd88;color:#ff9cde}.btn.gas{border-color:#38e8ff88;color:#8ff7ff}
+#leftControls .btn{width:56px;height:56px}
+#rightControls{gap:7px}
+#rightControls .btn{width:65px;height:65px}
+#rightControls .btn:nth-child(2){width:72px;height:72px;background:#11a7c9d9}
+#actions{position:fixed;right:12px;top:92px;display:flex;gap:7px;pointer-events:auto}
+.smallbtn{background:#091729dc;border:1px solid #ffffff30;color:#fff;border-radius:10px;padding:9px 11px;font-size:11px;font-weight:800}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#061427e8,#07172bd9);z-index:5;padding:16px}
+.card{width:min(520px,100%);max-height:92vh;overflow:auto;background:#0b1b30;border:1px solid #38e8ff55;border-radius:20px;padding:20px;box-shadow:0 20px 80px #0008}
+h1{font-size:clamp(22px,6vw,36px);line-height:1.02;margin:0;color:var(--cyan);text-shadow:0 0 18px #38e8ff55}
+.sub{font-size:12px;color:#bdd0e5;margin:9px 0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.primary{background:linear-gradient(100deg,#12a8c5,#2377e8);border:0;color:#fff;border-radius:12px;padding:13px 17px;font-weight:900;flex:1;min-width:130px}
+.secondary{background:#142a45;border:1px solid #ffffff20;color:#fff;border-radius:12px;padding:12px 14px;font-weight:800;flex:1;min-width:100px}
+.vehicle{background:#10243d;border:1px solid #ffffff20;border-radius:12px;padding:10px;flex:1;min-width:130px;font-size:12px}
+.vehicle strong{display:block;color:#fff;font-size:14px}.vehicle span{color:#9cb7d2;font-size:10px}
+.vehicle.selected{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+#menuNote{font-size:10px;line-height:1.5;color:#8ea9c6;margin-top:12px}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#081a2cdd;padding:10px 14px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(min-width:800px){.btn{width:68px;height:68px}#leftControls .btn{width:62px;height:62px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top">
+ <div class="panel"><div class="brand">JETJET MIỀN TÂY • BOY PHỐ</div><div class="tagline">Đường phố miền Tây – Tốc độ và phong cách</div></div>
+ <div class="stats">
+  <div class="panel stat">TỐC ĐỘ<b id="speed">0</b></div>
+  <div class="panel stat">TIỀN<b id="money">500</b></div>
+  <div class="panel stat">DANH TIẾNG<b id="rep">0</b></div>
+ </div>
+</div>
+<div id="message"></div>
+<div id="actions"><button class="smallbtn" id="garageBtn">🏁 GARAGE</button><button class="smallbtn" id="missionBtn">📦 NHIỆM VỤ</button></div>
+<div id="bottom">
+ <div class="controls" id="leftControls">
+  <button class="btn" data-control="left">◀<small>RẼ TRÁI</small></button>
+  <button class="btn" data-control="right">▶<small>RẼ PHẢI</small></button>
+ </div>
+ <div class="controls" id="rightControls">
+  <button class="btn" data-control="brake">PHANH<small>▼</small></button>
+  <button class="btn gas" data-control="gas">GA<small>▲</small></button>
+  <button class="btn nitro" data-control="nitro">NITRO<small>⚡</small></button>
+  <button class="btn" data-control="rev">NẸT PÔ<small>♪</small></button>
+ </div>
+</div>
+<div id="toast"></div>
+<div id="menu">
+ <div class="card">
+  <h1>JETJET<br>MIỀN TÂY – BOY PHỐ</h1>
+  <div class="sub">Game đua xe đường phố 3D • Đồ họa khối stylized lấy cảm hứng từ Roblox</div>
+  <div style="font-size:12px;font-weight:900;color:#38e8ff">CHỌN XE</div>
+  <div class="row" id="vehicles"></div>
+  <div class="row"><button class="secondary" id="paintBtn">🎨 Đổi màu xe</button><button class="secondary" id="upgradeBtn">⚙️ Nâng động cơ ($300)</button></div>
+  <div class="row"><button class="primary" id="startBtn">▶ VÀO ĐƯỜNG PHỐ</button></div>
+  <div id="menuNote">Điều khiển: nút cảm ứng hoặc phím WASD / mũi tên. Giữ NẸT PÔ hoặc chạy quá tốc độ sẽ làm tăng mức truy đuổi trong game. Tiến trình lưu trên thiết bị bằng localStorage. Đây là game web 3D độc lập, không phải Roblox Experience.</div>
+ </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x8ed4ed); scene.fog=new THREE.Fog(0x8ed4ed,90,330);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+$('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdaf4ff,0x5a4b35,2.0));
+const sun=new THREE.DirectionalLight(0xfff2d5,2.2);sun.position.set(-35,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(c,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+const M={grass:mat(0x69a96b),road:mat(0x303943),side:mat(0xb7b8ad),line:mat(0xf4e7b4),water:mat(0x36a9c9,.35),white:mat(0xf2f4f7),black:mat(0x151a20),rubber:mat(0x101318),chrome:mat(0xb9c9d4,.3,.75),skin:mat(0xe5b28c),blue:mat(0x247ce0),red:mat(0xe74850),yellow:mat(0xffcf45),green:mat(0x28b987),pink:mat(0xf34da9)};
+function box(parent,w,h,d,material,x=0,y=0,z=0){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(parent,r1,r2,h,material,x,y,z,rotZ=0){let o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),material);o.position.set(x,y,z);o.rotation.z=rotZ;o.castShadow=true;parent.add(o);return o}
+function makeBike(color=0x25d6e8){
+ const g=new THREE.Group(), paint=mat(color,.35,.15), dark=M.black;
+ // blocky stylized street bike body
+ box(g,.72,.35,1.05,paint,0,.78,0);box(g,.55,.25,.5,M.black,0,1.02,-.12);
+ box(g,.55,.12,.46,mat(0x282d37),0,.64,.12);
+ box(g,.42,.42,.34,paint,0,1.02,.47);box(g,.46,.18,.25,M.white,0,1.25,.54);
+ // seat and rider
+ box(g,.48,.17,.48,mat(0x20242a),0,1.13,-.42);
+ box(g,.34,.58,.3,mat(0x202c45),0,1.47,-.25);box(g,.34,.2,.32,mat(0x111827),0,1.79,-.25);
+ let head=new THREE.Mesh(new THREE.BoxGeometry(.34,.34,.34),M.skin);head.position.set(0,2.08,-.2);g.add(head);
+ box(g,.4,.16,.28,mat(0x101820),0,2.24,-.2); // helmet
+ box(g,.7,.08,.08,M.chrome,0,1.35,.63); // handlebar
+ // wheels, rotate on X axle
+ for(const z of [-.68,.68]){
+  let wheel=new THREE.Mesh(new THREE.TorusGeometry(.36,.105,8,14),M.rubber);wheel.rotation.y=Math.PI/2;wheel.position.set(0,.38,z);wheel.castShadow=true;g.add(wheel);
+  cylinder(g,.2,.2,.08,M.chrome,0,.38,z,Math.PI/2);
+  for(let i=0;i<6;i++){let a=i*Math.PI/3;let spoke=box(g,.025,.31,.025,M.chrome,0,.38,z);spoke.rotation.z=a;}
+ }
+ // exhaust and neon strip
+ cylinder(g,.09,.12,.55,M.chrome,.36,.55,-.42,Math.PI/2);
+ let glow=new THREE.PointLight(color,1.2,4);glow.position.set(0,.45,0);g.add(glow);
+ g.userData.paint=paint;g.userData.glow=glow;return g;
+}
+function makeCar(color=0x28b8f0){
+ const g=new THREE.Group(),p=mat(color,.35,.15);
+ box(g,1.8,.55,3.1,p,0,.65,0);box(g,1.45,.55,1.45,mat(0x91d7ec,.25),0,1.08,-.25);
+ box(g,1.65,.2,.65,p,0,1.02,1.18);box(g,1.65,.18,.65,p,0,1.02,-1.18);
+ for(let x of [-.95,.95])for(let z of [-.95,.95]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,12),M.rubber);w.rotation.z=Math.PI/2;w.position.set(x,.42,z);g.add(w)}
+ return g;
+}
+const ground=box(scene,500,.3,500,M.grass,0,-.3,0);ground.receiveShadow=true;
+function road(z=0){box(scene,18,.12,500,M.road,0,.02,z);box(scene,1,.13,500,M.side,-9.3,.03,z);box(scene,1,.13,500,M.side,9.3,.03,z);
+ for(let zz=-240;zz<250;zz+=12)box(scene,.18,.025,5,M.line,0,.1,zz);
+ for(let x of [-4.5,4.5])box(scene,.08,.02,500,mat(0x66717c),x,.1,0);
+}
+road();
+ // canal alongside the road, with embankment
+box(scene,35,.2,500,M.water,32,-.16,0);box(scene,2,.5,500,M.side,13,-.03,0);box(scene,2,.5,500,M.side,51,-.03,0);
+ // town blocks, colorful low-poly buildings and shop fronts
+const buildingM=[mat(0xf1b77d),mat(0xf0e6ce),mat(0x83c7d6),mat(0xe68a8e),mat(0xc2d99a),mat(0xb6a3df),mat(0xe8d16d)];
+for(let z=-230;z<240;z+=24){
+ for(let side of [-1,1]){
+  let x=side*(14+Math.random()*5),w=5+Math.random()*5,h=6+Math.random()*15,d=10+Math.random()*9;
+  let b=box(scene,w,h,d,buildingM[Math.floor(Math.random()*buildingM.length)],x,h/2,z+(Math.random()-.5)*7);
+  // roof and dark windows
+  box(scene,w+.25,.35,d+.25,mat(0x525b68),x,h+.15,b.position.z);
+  for(let yy=2.2;yy<h-1;yy+=2.6)for(let xx=-w/2+1;xx<w/2-.3;xx+=1.8)box(scene,.85,1.1,.08,mat(0x37677a,.3),x+xx,yy,b.position.z+side*(d/2+.05));
+  box(scene,w*.7,1.4,.15,mat(0x263746),x,.8,b.position.z+side*(d/2+.12));
+  if(Math.random()>.35){let sign=box(scene,w*.75,.7,.18,mat([0x13a8b7,0xe94c91,0xffb52d][Math.floor(Math.random()*3)]),x,h*.65,b.position.z+side*(d/2+.2));}
+ }
+ // roadside trees and lamps
+ for(let side of [-1,1]){
+  let tx=side*11.5,tz=z+9;
+  cylinder(scene,.35,.5,3,mat(0x76533a),tx,1.5,tz);
+  let crown=new THREE.Mesh(new THREE.BoxGeometry(3.2,3.2,3.2),mat(0x258c58));crown.position.set(tx,4,tz);crown.castShadow=true;scene.add(crown);
+  cylinder(scene,.08,.08,5,M.chrome,side*10,2.5,z-5);
+  box(scene,.55,.25,.35,mat(0xfff1b0),side*10,5,z-5);
+ }
+}
+// roadside stalls, parked scooters, river docks
+for(let z=-200;z<220;z+=45){
+ box(scene,4,.2,3,mat(0x8c5e3a),-12,1,z);box(scene,4,.18,3,mat(0xffa62b),-12,2.5,z);
+ box(scene,4,.15,3,mat(0xd74a4a),-12,3.8,z);
+ let parked=makeBike([0x29c2dd,0xf14b9b,0xf5c746][Math.floor(Math.random()*3)]);parked.scale.set(.7,.7,.7);parked.position.set(-10,.1,z+5);parked.rotation.y=Math.PI/2;scene.add(parked);
+}
+// bridge across canal
+box(scene,35,.5,16,mat(0x777f88),32,.35,75);for(let x=14;x<51;x+=4)box(scene,.3,2,.3,M.white,x,1.4,67);for(let x=14;x<51;x+=4)box(scene,.3,2,.3,M.white,x,1.4,83);
+// player and traffic
+let player=makeBike(0x25d6e8);player.position.set(0,0,0);scene.add(player);
+const vehicles=[];const trafficColors=[0x26b9e9,0xf0c53d,0xe94c55,0x42c987,0x9e7ce8];
+for(let i=0;i<9;i++){let v=Math.random()>.6?makeCar(trafficColors[i%5]):makeBike(trafficColors[i%5]);v.scale.setScalar(v.userData?1:1);v.position.set((Math.random()-.5)*12,.0,-35-i*32);v.userData.speed=8+Math.random()*12;scene.add(v);vehicles.push(v)}
+let police=null,policeActive=false;
+function makePolice(){let g=makeCar(0xe8edf4);box(g,1.2,.18,.35,mat(0x2079f2),0,1.42,.1);box(g,1.2,.18,.35,mat(0xf12d4d),0,1.42,-.3);return g}
+const state={speed:0,steer:0,money:500,rep:0,wanted:0,nitro:100,paint:0,upgrade:0,selected:0,mission:0,missionProgress:0,started:false};
+const saved=JSON.parse(localStorage.getItem('jetjet-save')||'{}');Object.assign(state,saved);
+const vehicleNames=['Vario 125','Winner 150','Future LED 125','Cào cào độ kiểng','Wave Thái 125i','Vision độ','Xe đạp điện độ kiểng','Yaz độ','Xìpo độ'];
+const vehicleColors=[0x25d6e8,0xe94c55,0x27b987,0xffc344,0xf2f4f7,0xf34da9,0x8cde73,0x3b76ef,0xff883d];
+function save(){localStorage.setItem('jetjet-save',JSON.stringify({money:state.money,rep:state.rep,upgrade:state.upgrade,selected:state.selected,paint:state.paint}))}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2100)}
+function message(t){$('message').textContent=t;$('message').classList.add('show');setTimeout(()=>$('message').classList.remove('show'),2200)}
+function replaceBike(){scene.remove(player);player=state.selected===9?makeCar(vehicleColors[state.paint%vehicleColors.length]):makeBike(vehicleColors[state.paint%vehicleColors.length]);player.position.set(0,0,0);scene.add(player)}
+function drawVehicles(){
+ $('vehicles').innerHTML='';
+ vehicleNames.forEach((name,i)=>{let el=document.createElement('button');el.className='vehicle'+(state.selected===i?' selected':'');el.innerHTML='<strong>'+name+'</strong><span>'+(i===0?'Xe khởi đầu':`Mẫu xe ${i+1} • phong cách phố` )+'</span>';el.onclick=()=>{state.selected=i;document.querySelectorAll('.vehicle').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');replaceBike()};$('vehicles').appendChild(el)});
+}
+drawVehicles();
+const controls={left:false,right:false,gas:false,brake:false,nitro:false,rev:false};
+document.querySelectorAll('[data-control]').forEach(b=>{
+ const c=b.dataset.control;
+ const down=e=>{e.preventDefault();controls[c]=true;b.classList.add('active');};
+ const up=e=>{e.preventDefault();controls[c]=false;b.classList.remove('active');};
+ b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);
+});
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))controls.left=true;if(['arrowright','d'].includes(k))controls.right=true;if(['arrowup','w'].includes(k))controls.gas=true;if(['arrowdown','s'].includes(k))controls.brake=true;if(k==='shift')controls.nitro=true;if(k===' ')controls.rev=true});
+addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(['arrowleft','a'].includes(k))controls.left=false;if(['arrowright','d'].includes(k))controls.right=false;if(['arrowup','w'].includes(k))controls.gas=false;if(['arrowdown','s'].includes(k))controls.brake=false;if(k==='shift')controls.nitro=false;if(k===' ')controls.rev=false});
+$('paintBtn').onclick=()=>{state.paint=(state.paint+1)%vehicleColors.length;replaceBike();toast('Đã đổi màu xe!')};
+$('upgradeBtn').onclick=()=>{if(state.money>=300){state.money-=300;state.upgrade++;save();toast('Động cơ nâng cấp cấp '+state.upgrade)}else toast('Chưa đủ tiền nâng cấp')};
+$('startBtn').onclick=()=>{$('menu').style.display='none';state.started=true;message('Chào mừng đến đường phố miền Tây!')};
+$('garageBtn').onclick=()=>{$('menu').style.display='flex';drawVehicles()};
+$('missionBtn').onclick=()=>{state.mission=(state.mission+1)%3;state.missionProgress=0;toast(['Nhiệm vụ: chạy 500m nhận $250','Nhiệm vụ: qua 8 checkpoint nhận $350','Nhiệm vụ: thoát cảnh sát nhận $500'][state.mission])};
+let distance=0,last=performance.now(),soundTick=0;
+function update(dt){
+ if(!state.started)return;
+ const max=34+state.upgrade*5;
+ if(controls.gas)state.speed+=20*dt;else state.speed-=5*dt;
+ if(controls.brake)state.speed-=25*dt;
+ if(controls.nitro&&state.nitro>0&&state.speed>5){state.speed+=32*dt;state.nitro-=25*dt}
+ state.nitro=Math.min(100,state.nitro+7*dt);state.speed=THREE.MathUtils.clamp(state.speed,0,max+(controls.nitro?15:0));
+ let steer=(controls.left?-1:0)+(controls.right?1:0);state.steer=THREE.MathUtils.damp(state.steer,steer,5,dt);
+ player.position.x+=state.steer*(4+state.speed*.23)*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-7.2,7.2);
+ player.rotation.y=-state.steer*.12;player.position.y=Math.sin(performance.now()*.012)*.025*(state.speed/20);
+ // world scroll impression: move traffic and scenery backwards, recycle
+ let travel=state.speed*dt;distance+=travel;
+ vehicles.forEach(v=>{v.position.z+=travel-v.userData.speed*dt;if(v.position.z>18){v.position.z=-240-Math.random()*80;v.position.x=(Math.random()-.5)*12}
+  if(Math.abs(v.position.z)<2.8&&Math.abs(v.position.x-player.position.x)<1.7){state.speed*=.55;message('Va chạm! Giảm tốc độ!');v.position.z=-30;}
+ });
+ // wanted rises for revving or speeding; police follows and catches up
+ if(controls.rev){state.wanted=Math.min(100,state.wanted+20*dt);state.speed=Math.min(max,state.speed+3*dt)}
+ if(state.speed>30)state.wanted=Math.min(100,state.wanted+4*dt);else state.wanted=Math.max(0,state.wanted-1.8*dt);
+ if(state.wanted>18&&!police){police=makePolice();scene.add(police);police.position.set(player.position.x,0,15);policeActive=true;toast('🚨 Cảnh sát giao thông đang truy đuổi!')}
+ if(police){police.position.x=THREE.MathUtils.damp(police.position.x,player.position.x,1.4,dt);police.position.z=THREE.MathUtils.damp(police.position.z,player.position.z+10-state.wanted*.08,1.2,dt);if(state.wanted<5){scene.remove(police);police=null;policeActive=false;message('Bạn đã thoát truy đuổi!')}if(police&&police.position.z<4){state.speed*=.85;state.wanted=65;message('Cảnh sát áp sát!')}}
+ // rewards and mission
+ if(Math.floor(distance/500)>state.missionProgress){state.missionProgress=Math.floor(distance/500);state.money+=100;state.rep+=2;save();toast('🏁 Chạy thêm 500m: +$100, +2 danh tiếng')}
+ if(distance>0&&Math.floor(distance/1400)>state.mission){state.money+=250;state.rep+=5;state.mission=Math.floor(distance/1400);save();toast('Hoàn thành chặng đường! +$250')}
+ player.position.z=0;
+ camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.55,3,dt);camera.position.y=5.8;camera.position.z=9.8;
+ camera.lookAt(player.position.x*.35,1.2,-5);
+ $('speed').textContent=Math.round(state.speed*3.6);$('money').textContent=Math.floor(state.money);$('rep').textContent=state.rep;
+}
+function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.04);last=now;update(dt);renderer.render(scene,camera)}
+camera.position.set(0,6,10);camera.lookAt(0,1,-5);requestAnimationFrame(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+})();
+</script>
+</body>
+</html>
